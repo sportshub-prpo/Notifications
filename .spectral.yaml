@@ -1,0 +1,8 @@
+extends: ["spectral:oas"] # loads spectrals built in openapi ruleset
+rules:
+  operation-operationId: error # fails linting iwth an error not warning (missing operation id)
+  operation-tags: error # same but this is missing tag
+
+# npx @stoplight/spectral-cli lint openapi/openapi.yaml
+# npx @stoplight/prism-cli mock openapi/openapi.yaml
+# curl.exe -H "Authorization: Bearer test" http://127.0.0.1:4010/notifications
