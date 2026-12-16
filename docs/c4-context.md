@@ -1,4 +1,4 @@
-# C4 System Context â€” SportHub
+# C4 System Context — SportHub
 
 High-level overview of **SportHub** showing the user roles, our 6 microservices, and the external systems they talk to.
 
