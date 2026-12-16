@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Sports Hub Notifications API
+  title: SportHub Notifications API
   description: Manages user topic subscriptions, notification inbox history, and delivery status.
   version: 0.1.0
 servers:
@@ -327,7 +327,7 @@ components:
         type:
           type: string
           format: uri
-          example: https://sportshub.example/problems/conflict
+          example: https://sporthub.si/problems/conflict
         title:
           type: string
           example: Subscription already exists

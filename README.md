@@ -1,6 +1,6 @@
-# Sports Hub — Notifications Service
+# SportHub â€” Notifications Service
 
-This is the **notifications** microservice for **Sports Hub**, our web app for booking sports courts/facilities and signing up for trainer-led activities.
+This is the **notifications** microservice for **SportHub**, our web app for booking sports courts/facilities and signing up for trainer-led activities.
 
 ## What this service does
 
