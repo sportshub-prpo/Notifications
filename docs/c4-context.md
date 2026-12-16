@@ -1,6 +1,6 @@
-# C4 System Context — Sports Hub
+# C4 System Context â€” SportHub
 
-High-level overview of **Sports Hub** showing the user roles, our 6 microservices, and the external systems they talk to.
+High-level overview of **SportHub** showing the user roles, our 6 microservices, and the external systems they talk to.
 
 ## System Context Diagram
 
@@ -12,7 +12,7 @@ flowchart LR
         Trainer["Trainer\n(Books courts & creates activities)"]
     end
 
-    subgraph Platform["Sports Hub (Microservices)"]
+    subgraph Platform["SportHub (Microservices)"]
         Facilities["facilities :8081\n(Luka)\nVenues, spaces & time slots"]
         Reservations["reservations :8082\n(Luka)\nHolds & bookings"]
         Payments["payments :8083\n(Rok)\nCheckout, idempotency & webhooks"]
@@ -63,14 +63,14 @@ flowchart LR
 ## Explanation
 
 - **REST calls (solid arrows):** Used when a service needs an answer right away:
-  - `reservations → facilities`: check if a slot is free and get its price.
-  - `payments → reservations`: check that the `HOLD` is still valid and get the amount to charge.
-  - `activities → reservations`: check that a Trainer owns the court booking when linking an activity to a facility.
-  - `notifications → users`: get the user's email and whether they want email/in-app alerts.
+  - `reservations â†’ facilities`: check if a slot is free and get its price.
+  - `payments â†’ reservations`: check that the `HOLD` is still valid and get the amount to charge.
+  - `activities â†’ reservations`: check that a Trainer owns the court booking when linking an activity to a facility.
+  - `notifications â†’ users`: get the user's email and whether they want email/in-app alerts.
 - **RabbitMQ events (dashed arrows):** Used so services don't have to wait on each other:
-  - `payments` sends `PaymentSucceeded` / `PaymentFailed` → `reservations` confirms or releases the `HOLD`, and `notifications` sends a receipt.
-  - `reservations` sends `BookingConfirmed` / `SlotFreed` → `notifications` alerts watchers, and `activities` cancels linked activities if the court booking was cancelled.
-  - `facilities` (`NewSlotsAvailable`) and `activities` (`ActivityPublished`, `SpotFreed`, `Cancelled`) → `notifications` alerts subscribed users.
+  - `payments` sends `PaymentSucceeded` / `PaymentFailed` â†’ `reservations` confirms or releases the `HOLD`, and `notifications` sends a receipt.
+  - `reservations` sends `BookingConfirmed` / `SlotFreed` â†’ `notifications` alerts watchers, and `activities` cancels linked activities if the court booking was cancelled.
+  - `facilities` (`NewSlotsAvailable`) and `activities` (`ActivityPublished`, `SpotFreed`, `Cancelled`) â†’ `notifications` alerts subscribed users.
 - **External systems:** **Keycloak** handles login and JWT roles, the **Simulated Payment Provider** handles checkout and sends webhooks back to `payments`, and **SMTP / Mailpit** sends out emails from `notifications`.
 
 ## Summary
