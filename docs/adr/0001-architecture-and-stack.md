@@ -9,13 +9,13 @@
 We split the app into **6 microservices** using a **contract-first** API approach and the same Java stack across all repos:
 
 1. **Services:**
-   - `facilities` (`:8081`, Luka) â€” venues, courts/halls, opening hours, and free slots.
-   - `reservations` (`:8082`, Luka) â€” temporary `HOLD`s, bookings, and cancellations.
-   - `payments` (`:8083`, Rok) â€” checkout with `Idempotency-Key`, simulated payment provider, webhooks, and RFC 9457 errors.
-   - `notifications` (`:8084`, Rok) â€” alert subscriptions, in-app inbox, and emails via SMTP/Mailpit.
-   - `users` (`:8085`, Kristjan) â€” user profiles, roles, and contact/channel settings.
-   - `activities` (`:8086`, Kristjan) â€” trainer activities and student sign-ups.
-2. **Database per service:** Each service has its own repo and PostgreSQL database. Services never read each other's tables directly â€” they only pass UUIDs and talk over REST or RabbitMQ.
+   - `facilities` (`:8081`, Luka) — venues, courts/halls, opening hours, and free slots.
+   - `reservations` (`:8082`, Luka) — temporary `HOLD`s, bookings, and cancellations.
+   - `payments` (`:8083`, Rok) — checkout with `Idempotency-Key`, simulated payment provider, webhooks, and RFC 9457 errors.
+   - `notifications` (`:8084`, Rok) — alert subscriptions, in-app inbox, and emails via SMTP/Mailpit.
+   - `users` (`:8085`, Kristjan) — user profiles, roles, and contact/channel settings.
+   - `activities` (`:8086`, Kristjan) — trainer activities and student sign-ups.
+2. **Database per service:** Each service has its own repo and PostgreSQL database. Services never read each other's tables directly — they only pass UUIDs and talk over REST or RabbitMQ.
 3. **Tech stack:**
    - **Backend:** Java 25, Quarkus, and Maven (`./mvnw`) split into `-api`, `-services`, and `-persistence` modules.
    - **Database:** PostgreSQL with JPA/Hibernate and Liquibase migrations.
