@@ -2,6 +2,7 @@ package si.sporthub.notifications.services;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import si.sporthub.notifications.persistence.SubscriptionRecord;
 import si.sporthub.notifications.persistence.SubscriptionRepository;
 import si.sporthub.notifications.persistence.SubscriptionTargetType;
@@ -20,6 +21,7 @@ public class SubscriptionService {
         this.subscriptionRepository = subscriptionRepository;
     }
 
+    @Transactional
     public SubscriptionRecord createSubscription(UUID userId, SubscriptionTargetType targetType, String targetId) {
         if (subscriptionRepository.findByUserAndTarget(userId, targetType, targetId).isPresent()) {
             throw new SubscriptionConflictException(
@@ -56,6 +58,7 @@ public class SubscriptionService {
         return new SubscriptionPageResult(page, nextCursor);
     }
 
+    @Transactional
     public void deleteSubscription(UUID id) {
         if (!subscriptionRepository.deleteById(id)) {
             throw new SubscriptionNotFoundException(id);
