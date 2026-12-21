@@ -2,6 +2,7 @@ package si.sporthub.notifications.services;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import si.sporthub.notifications.persistence.NotificationRecord;
 import si.sporthub.notifications.persistence.NotificationRepository;
 
@@ -38,6 +39,7 @@ public class NotificationService {
         return new NotificationPageResult(page, nextCursor);
     }
 
+    @Transactional
     public NotificationRecord markAsRead(UUID id) {
         NotificationRecord current = notificationRepository.findById(id)
                 .orElseThrow(() -> new NotificationNotFoundException(id));

@@ -27,10 +27,12 @@ public class SubscriptionsResource implements SubscriptionsApi {
     private static final UUID DEMO_USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
 
     private final SubscriptionService subscriptionService;
+    private final SubscriptionMapper subscriptionMapper;
 
     @Inject
-    public SubscriptionsResource(SubscriptionService subscriptionService) {
+    public SubscriptionsResource(SubscriptionService subscriptionService, SubscriptionMapper subscriptionMapper) {
         this.subscriptionService = subscriptionService;
+        this.subscriptionMapper = subscriptionMapper;
     }
 
     @Override
@@ -43,7 +45,7 @@ public class SubscriptionsResource implements SubscriptionsApi {
                     domainTargetType,
                     request.getTargetId()
             );
-            Subscription dto = toDto(created);
+            Subscription dto = subscriptionMapper.toDto(created);
             return Response.created(URI.create("/v1/subscriptions/" + dto.getId()))
                     .entity(dto)
                     .build();
@@ -61,7 +63,7 @@ public class SubscriptionsResource implements SubscriptionsApi {
         SubscriptionPageResult result = subscriptionService.listSubscriptions(
                 DEMO_USER_ID, limit, after, domainTargetType);
 
-        List<Subscription> items = result.items().stream().map(this::toDto).toList();
+        List<Subscription> items = result.items().stream().map(subscriptionMapper::toDto).toList();
         SubscriptionPage page = new SubscriptionPage();
         page.setItems(items);
         page.setNextCursor(result.nextCursor());
@@ -77,16 +79,6 @@ public class SubscriptionsResource implements SubscriptionsApi {
             return problem(Response.Status.NOT_FOUND, "Subscription not found", e.getMessage(),
                     "/v1/subscriptions/" + id);
         }
-    }
-
-    private Subscription toDto(SubscriptionRecord r) {
-        Subscription dto = new Subscription();
-        dto.setId(r.id());
-        dto.setUserId(r.userId());
-        dto.setTargetType(SubscriptionTargetType.valueOf(r.targetType().name()));
-        dto.setTargetId(r.targetId());
-        dto.setCreatedAt(r.createdAt());
-        return dto;
     }
 
     private Response problem(Response.Status status, String title, String detail, String instance) {

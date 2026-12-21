@@ -6,9 +6,7 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.core.Response;
 import si.sporthub.notifications.api.generated.NotificationsApi;
 import si.sporthub.notifications.api.generated.model.Notification;
-import si.sporthub.notifications.api.generated.model.NotificationChannel;
 import si.sporthub.notifications.api.generated.model.NotificationPage;
-import si.sporthub.notifications.api.generated.model.NotificationStatus;
 import si.sporthub.notifications.api.generated.model.Problem;
 import si.sporthub.notifications.persistence.NotificationRecord;
 import si.sporthub.notifications.services.NotificationNotFoundException;
@@ -26,10 +24,12 @@ public class NotificationsResource implements NotificationsApi {
     private static final UUID DEMO_USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
 
     private final NotificationService notificationService;
+    private final NotificationMapper notificationMapper;
 
     @Inject
-    public NotificationsResource(NotificationService notificationService) {
+    public NotificationsResource(NotificationService notificationService, NotificationMapper notificationMapper) {
         this.notificationService = notificationService;
+        this.notificationMapper = notificationMapper;
     }
 
     @Override
@@ -40,7 +40,7 @@ public class NotificationsResource implements NotificationsApi {
                 after,
                 Boolean.TRUE.equals(unreadOnly)
         );
-        List<Notification> items = result.items().stream().map(this::toDto).toList();
+        List<Notification> items = result.items().stream().map(notificationMapper::toDto).toList();
         NotificationPage page = new NotificationPage();
         page.setItems(items);
         page.setNextCursor(result.nextCursor());
@@ -51,27 +51,11 @@ public class NotificationsResource implements NotificationsApi {
     public Response markNotificationRead(UUID id) {
         try {
             NotificationRecord updated = notificationService.markAsRead(id);
-            return Response.ok(toDto(updated)).build();
+            return Response.ok(notificationMapper.toDto(updated)).build();
         } catch (NotificationNotFoundException e) {
             return problem(Response.Status.NOT_FOUND, "Notification not found", e.getMessage(),
                     "/v1/notifications/" + id + "/read");
         }
-    }
-
-    private Notification toDto(NotificationRecord r) {
-        Notification dto = new Notification();
-        dto.setId(r.id());
-        dto.setUserId(r.userId());
-        dto.setType(r.type());
-        dto.setTitle(r.title());
-        dto.setMessage(r.message());
-        dto.setReferenceId(r.referenceId());
-        dto.setChannel(NotificationChannel.valueOf(r.channel().name()));
-        dto.setStatus(NotificationStatus.valueOf(r.status().name()));
-        dto.setRetryCount(r.retryCount());
-        dto.setReadAt(r.readAt());
-        dto.setCreatedAt(r.createdAt());
-        return dto;
     }
 
     private Response problem(Response.Status status, String title, String detail, String instance) {
