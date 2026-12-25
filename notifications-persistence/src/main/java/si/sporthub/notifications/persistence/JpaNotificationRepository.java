@@ -1,8 +1,9 @@
 package si.sporthub.notifications.persistence;
 
+import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
+import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
 
 import java.util.List;
 import java.util.Optional;
@@ -11,16 +12,16 @@ import java.util.UUID;
 @ApplicationScoped
 public class JpaNotificationRepository implements NotificationRepository {
 
-    private final EntityManager em;
+    private final NotificationPanacheRepository panache;
 
     @Inject
-    public JpaNotificationRepository(EntityManager em) {
-        this.em = em;
+    public JpaNotificationRepository(NotificationPanacheRepository panache) {
+        this.panache = panache;
     }
 
     @Override
     public NotificationRecord save(NotificationRecord notification) {
-        NotificationEntity existing = em.find(NotificationEntity.class, notification.id());
+        NotificationEntity existing = panache.findById(notification.id());
         if (existing == null) {
             NotificationEntity entity = new NotificationEntity(
                     notification.id(), notification.userId(), notification.type(),
@@ -28,7 +29,7 @@ public class JpaNotificationRepository implements NotificationRepository {
                     notification.channel(), notification.status(), notification.retryCount(),
                     notification.readAt(), notification.createdAt()
             );
-            em.persist(entity);
+            panache.persist(entity);
             return toRecord(entity);
         }
         existing.setStatus(notification.status());
@@ -39,22 +40,16 @@ public class JpaNotificationRepository implements NotificationRepository {
 
     @Override
     public Optional<NotificationRecord> findById(UUID id) {
-        return Optional.ofNullable(em.find(NotificationEntity.class, id))
-                .map(this::toRecord);
+        return panache.findByIdOptional(id).map(this::toRecord);
     }
 
     @Override
     public List<NotificationRecord> findByUser(UUID userId, boolean unreadOnly) {
-        String jpql = unreadOnly
-                ? "SELECT n FROM NotificationEntity n WHERE n.userId = :userId AND n.readAt IS NULL ORDER BY n.createdAt, n.id"
-                : "SELECT n FROM NotificationEntity n WHERE n.userId = :userId ORDER BY n.createdAt, n.id";
-
-        return em.createQuery(jpql, NotificationEntity.class)
-                .setParameter("userId", userId)
-                .getResultList()
-                .stream()
-                .map(this::toRecord)
-                .toList();
+        Sort sort = Sort.by("createdAt").and("id");
+        List<NotificationEntity> entities = unreadOnly
+                ? panache.list("userId = ?1 and readAt is null", sort, userId)
+                : panache.list("userId", sort, userId);
+        return entities.stream().map(this::toRecord).toList();
     }
 
     private NotificationRecord toRecord(NotificationEntity e) {
@@ -63,5 +58,9 @@ public class JpaNotificationRepository implements NotificationRepository {
                 e.getReferenceId(), e.getChannel(), e.getStatus(), e.getRetryCount(),
                 e.getReadAt(), e.getCreatedAt()
         );
+    }
+
+    @ApplicationScoped
+    public static class NotificationPanacheRepository implements PanacheRepositoryBase<NotificationEntity, UUID> {
     }
 }
