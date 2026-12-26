@@ -5,5 +5,6 @@ public enum SubscriptionTargetType {
     FACILITY,
     SPORT,
     TRAINER,
-    ACTIVITY
+    ACTIVITY,
+    ACTIVITY_SLOT
 }
