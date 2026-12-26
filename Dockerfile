@@ -9,7 +9,7 @@ COPY notifications-persistence/pom.xml notifications-persistence/pom.xml
 COPY notifications-services/pom.xml notifications-services/pom.xml
 COPY notifications-api/pom.xml notifications-api/pom.xml
 
-RUN chmod +x mvnw && ./mvnw -B dependency:go-offline -DskipTests
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw && ./mvnw -B dependency:go-offline -DskipTests
 
 COPY notifications-persistence/src notifications-persistence/src
 COPY notifications-services/src notifications-services/src
