@@ -84,7 +84,7 @@ paths:
       tags:
         - Subscriptions
       operationId: createSubscription
-      summary: Subscribe to alerts for a slot, facility, sport, trainer, or activity
+      summary: Subscribe to alerts for a slot, facility, sport, trainer, activity, or activity slot
       requestBody:
         required: true
         content:
@@ -184,7 +184,8 @@ components:
         - FACILITY # subscibing to new available slots
         - SPORT # subscribing to new slots for a sport
         - TRAINER # subscribing to new activities from this trainer
-        - ACTIVITY # subscribing to an opening in a full activity
+        - ACTIVITY # subscribing to new slots published for an activity series
+        - ACTIVITY_SLOT # subscribing to a freed spot in a full activity slot
 
     NotificationChannel:
       type: string
