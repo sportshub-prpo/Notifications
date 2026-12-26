@@ -3,8 +3,10 @@ package si.sporthub.notifications.services;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import si.sporthub.notifications.persistence.NotificationChannel;
 import si.sporthub.notifications.persistence.NotificationRecord;
 import si.sporthub.notifications.persistence.NotificationRepository;
+import si.sporthub.notifications.persistence.NotificationStatus;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -18,6 +20,27 @@ public class NotificationService {
     @Inject
     public NotificationService(NotificationRepository notificationRepository) {
         this.notificationRepository = notificationRepository;
+    }
+
+    @Transactional
+    public NotificationRecord createNotification(UUID userId, String type, String title,
+                                                 String message, UUID referenceId,
+                                                 NotificationChannel channel,
+                                                 NotificationStatus status, int retryCount) {
+        NotificationRecord created = new NotificationRecord(
+                UUID.randomUUID(),
+                userId,
+                type,
+                title,
+                message,
+                referenceId,
+                channel,
+                status,
+                retryCount,
+                null,
+                OffsetDateTime.now()
+        );
+        return notificationRepository.save(created);
     }
 
     public NotificationPageResult listNotifications(UUID userId, int limit, String after, boolean unreadOnly) {
