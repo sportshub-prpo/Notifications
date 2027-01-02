@@ -25,7 +25,7 @@ flowchart LR
     subgraph External["External Systems"]
         Keycloak["Keycloak (OIDC)\nLogin & JWT roles"]
         PayProvider["Simulated Payment Provider\nCheckout & webhooks"]
-        SMTP["SMTP / Mailpit\nEmail delivery"]
+        SMTP["Email Delivery (Mocked)\nquarkus-mailer mock mode"]
     end
 
     %% User interactions
@@ -47,7 +47,7 @@ flowchart LR
     %% External integrations
     Users -.->|OIDC Login / JWT| Keycloak
     Payments <-->|Checkout & Webhook| PayProvider
-    Notifications -->|Send emails| SMTP
+    Notifications -->|Mocked email dispatch| SMTP
 
     %% Asynchronous events via RabbitMQ
     Facilities -.->|NewSlotsAvailable| MQ
@@ -71,7 +71,7 @@ flowchart LR
   - `payments` sends `PaymentSucceeded` / `PaymentFailed` → `reservations` confirms or releases the `HOLD`, and `notifications` sends a receipt.
   - `reservations` sends `BookingConfirmed` / `SlotFreed` → `notifications` alerts watchers, and `sessions` cancels linked activities if the court booking was cancelled.
   - `facilities` (`NewSlotsAvailable`) and `sessions` (`ActivityPublished`, `SpotFreed`, `Cancelled`) → `notifications` alerts subscribed users.
-- **External systems:** **Keycloak** handles login and JWT roles, the **Simulated Payment Provider** handles checkout and sends webhooks back to `payments`, and **SMTP / Mailpit** sends out emails from `notifications`.
+- **External systems:** **Keycloak** handles login and JWT roles, the **Simulated Payment Provider** handles checkout and sends webhooks back to `payments`, and **Email Delivery** is intentionally mocked via `quarkus-mailer` (`quarkus.mailer.mock=true`) rather than wired to a live SMTP/Mailpit server (re-enabling real SMTP only requires runtime `QUARKUS_MAILER_*` env vars).
 
 ## Summary
 
@@ -83,4 +83,4 @@ flowchart LR
 | **Service** | `facilities`, `reservations`, `payments`, `notifications`, `users`, `sessions` *(was `activities`)* | Six independent microservices, each with its own repo and PostgreSQL database. |
 | **External** | Keycloak (OIDC) | Login, JWT tokens, and roles (`STUDENT`, `TRAINER`, `MANAGER`). |
 | **External** | Simulated Payment Provider | External checkout and webhook simulator used by `payments`. |
-| **External** | SMTP / Mailpit | Delivers email receipts and alerts from `notifications`. |
+| **External** | Email Delivery (Mocked) | Conceptual `EMAIL` channel handled by `quarkus-mailer` in mock mode; real SMTP omitted for scope and re-enabled via env vars. |

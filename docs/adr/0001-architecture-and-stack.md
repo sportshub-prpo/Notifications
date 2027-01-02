@@ -12,7 +12,7 @@ We split the app into **6 microservices** using a **contract-first** API approac
    - `facilities` (`:8081`, Luka) — venues, courts/halls, opening hours, and free slots.
    - `reservations` (`:8082`, Luka) — temporary `HOLD`s, bookings, and cancellations.
    - `payments` (`:8083`, Rok) — checkout with `Idempotency-Key`, webhooks, payment events, and RFC 9457 errors (`payments` DB).
-   - `notifications` (`:8084`, Rok) — alert subscriptions, in-app inbox, and emails via SMTP/Mailpit (`notifications` DB).
+   - `notifications` (`:8084`, Rok) — alert subscriptions, in-app inbox, and mocked email notifications via `quarkus-mailer` (`notifications` DB).
    - `users` (`:8085`, Kristjan) — user profiles, roles, and contact/channel settings.
    - `sessions` *(formerly `activities`)* (`:8086`, Kristjan) — trainer activities and student sign-ups.
 2. **Database per service:** Each service has its own repo and PostgreSQL database. Services never read each other's tables directly — they only pass UUIDs and talk over REST or RabbitMQ.
@@ -35,3 +35,4 @@ We split the app into **6 microservices** using a **contract-first** API approac
 - Flows that span multiple services (like `HOLD` → payment → webhook → confirmed booking) need idempotency, retries, and RabbitMQ events instead of a single DB transaction.
 - More setup work: 6 repos, 6 databases, and 6 CI pipelines to keep in sync.
 - REST calls between services can fail or time out, so we have to handle those errors properly.
+- Real SMTP delivery is intentionally omitted (`quarkus.mailer.mock=true`) to avoid SMTP/Mailpit operational overhead; switching to a real SMTP server later only requires overriding `QUARKUS_MAILER_*` runtime environment variables.
