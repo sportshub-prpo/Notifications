@@ -70,6 +70,7 @@ public class PaymentEventConsumer {
     private void sendEmail(IncomingPaymentEvent event, String email, String type, String title, String message) {
         try {
             mailer.send(Mail.withText(email, title, message));
+            LOG.infof("Dispatched email notification (mocked by default) to %s: %s", email, title);
             notificationService.createNotification(
                     event.userId(), type, title, message,
                     event.paymentId(), NotificationChannel.EMAIL, NotificationStatus.SENT, 0

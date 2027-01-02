@@ -8,7 +8,7 @@ This is the **notifications** microservice for **SportHub**, our web app for boo
 - Consumes RabbitMQ payment events (`PaymentSucceeded`, `PaymentFailed`) from queue `notifications.payments`, bound to the `sporthub.events` topic exchange with routing key `payment.*`. *(Additional consumers for `BookingConfirmed`, `NewSlotsAvailable`, `SlotFreed`, `ActivityPublished`, `ActivitySlotsPublished`, `SpotFreed`, `ActivitySlotChanged`, and `ActivitySlotCancelled` are planned once event schemas are finalized.)*
 - Calls the `users` service (`GET /v1/users/{id}/contact`) via MicroProfile REST Client to resolve email and notification channel settings, falling back gracefully if `users` is unreachable (in-app notifications still save).
 - Stores subscriptions and notifications in its own PostgreSQL database (`notifications`) using Quarkus Panache and Liquibase migrations (`001-create-subscriptions.sql`, `002-create-notifications.sql`, run automatically on startup).
-- Sends email notifications via `quarkus-mailer` (mocked in dev/test with `quarkus.mailer.mock=true`; override with Mailpit/SMTP in Docker/K8s).
+- Records email notifications via `quarkus-mailer` in **mock mode** (`quarkus.mailer.mock=true`, no external SMTP server required; see [Email Delivery (Mocked by Design)](#email-delivery-mocked-by-design)).
 - Exposes health probes (`/q/health/live`, `/q/health/ready`), Prometheus metrics (`/q/metrics`), and Swagger UI (`/q/swagger-ui`).
 
 ## Team & Services
@@ -32,7 +32,7 @@ This is the **notifications** microservice for **SportHub**, our web app for boo
 - **Java 25**
 - **Maven Wrapper** (`./mvnw`)
 - **Node.js / `npx`** (for Spectral and Prism)
-- **Docker** (for Dev Services PostgreSQL/RabbitMQ, Mailpit, and container builds)
+- **Docker** (for Dev Services PostgreSQL/RabbitMQ and container builds)
 
 ## Build, Run & Test
 
@@ -59,5 +59,21 @@ When running outside `quarkus:dev`, configure external dependencies via environm
 - `QUARKUS_DATASOURCE_USERNAME`
 - `QUARKUS_DATASOURCE_PASSWORD`
 - `QUARKUS_REST_CLIENT_USERS_API_URL` (defaults to `http://localhost:8085`)
-- `QUARKUS_MAILER_HOST` / `QUARKUS_MAILER_PORT` / `QUARKUS_MAILER_MOCK=false` (when using Mailpit or SMTP)
-- RabbitMQ broker host/port/credentials (not yet added to `k8s/deployment.yaml`)
+- RabbitMQ broker host/port/credentials (`RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD`)
+
+## Email Delivery (Mocked by Design)
+
+### Why actual SMTP mailing is omitted
+Real SMTP delivery (and running a local SMTP catcher such as Mailpit) is intentionally kept out of scope for this project:
+- Setting up an external SMTP provider requires credentials, TLS/SPF/DKIM configuration, and sender domain verification; even a local Mailpit container adds extra infrastructure without changing the microservice architecture or event-driven contract.
+- Keeping `quarkus.mailer.mock=true` preserves the full multi-channel domain model (`NotificationChannel.EMAIL`), user preference checks (`emailNotificationsEnabled` from `users`), and PostgreSQL audit trail (`notifications` table) while keeping local Docker Compose and cloud deployments lightweight.
+
+### How to bring real SMTP delivery back
+Because `PaymentEventConsumer` already uses Quarkus's standard `Mailer` API, enabling real SMTP requires **no code changes or image rebuilds**:
+1. Provision an SMTP server (e.g., `axllent/mailpit` locally on port `1025`, or a managed provider such as SendGrid, Postmark, or AWS SES in production).
+2. Override the runtime environment variables on the `notifications` container:
+   - `QUARKUS_MAILER_MOCK=false`
+   - `QUARKUS_MAILER_HOST=<smtp-host>`
+   - `QUARKUS_MAILER_PORT=<smtp-port>`
+   - *(For authenticated/TLS providers, also set `QUARKUS_MAILER_USERNAME`, `QUARKUS_MAILER_PASSWORD`, and `QUARKUS_MAILER_START_TLS=REQUIRED`.)*
+3. *(Optional)* Add a scheduled retry job to re-attempt persisted `NotificationStatus.FAILED` email records.
